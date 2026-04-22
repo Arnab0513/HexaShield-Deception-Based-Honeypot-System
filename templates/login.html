@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HexaShield — Access Portal</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+    }
+
+    /* ── AUTH PAGE ─────────────────────────────── */
+    .auth-page {
+      background: #0B0D14;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      position: relative;
+    }
+
+    .auth-page::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(124, 58, 237, 0.1), transparent 70%);
+      pointer-events: none;
+    }
+
+    .auth-container {
+      background-color: #0F1117;
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+      position: relative;
+      overflow: hidden;
+      width: 820px;
+      max-width: 100%;
+      min-height: 540px;
+    }
+
+    .form-side {
+      background-color: #0F1117;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 0 48px;
+      height: 100%;
+      transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      position: absolute;
+      top: 0;
+      width: 50%;
+    }
+
+    .form-signin { z-index: 2; text-align: left; align-items: flex-start; }
+    .form-signup { z-index: 1; opacity: 0; text-align: left; align-items: flex-start; }
+
+    .auth-container.active .form-signin { transform: translateX(100%); opacity: 0; pointer-events: none; }
+    .auth-container.active .form-signup {
+      transform: translateX(100%);
+      opacity: 1;
+      z-index: 5;
+      pointer-events: auto;
+      animation: show 0.6s forwards;
+    }
+
+    @keyframes show {
+      0% { opacity: 0; z-index: 1; }
+      100% { opacity: 1; z-index: 5; }
+    }
+
+    .overlay-container {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 50%;
+      height: 100%;
+      overflow: hidden;
+      transition: transform 0.6s ease-in-out;
+      z-index: 100;
+    }
+
+    .auth-container.active .overlay-container { transform: translateX(-100%); }
+
+    .overlay {
+      background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-position: 0 0;
+      color: #FFFFFF;
+      position: relative;
+      left: -100%;
+      height: 100%;
+      width: 200%;
+      transform: translateX(0);
+      transition: transform 0.6s ease-in-out;
+    }
+
+    .auth-container.active .overlay { transform: translateX(50%); }
+
+    .overlay-panel {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 0 40px;
+      text-align: center;
+      top: 0;
+      height: 100%;
+      width: 50%;
+      transform: translateX(0);
+      transition: transform 0.6s ease-in-out;
+    }
+
+    .overlay-left { transform: translateX(-20%); }
+    .auth-container.active .overlay-left { transform: translateX(0); }
+
+    .overlay-right { right: 0; transform: translateX(0); }
+    .auth-container.active .overlay-right { transform: translateX(20%); }
+
+    /* ── TYPOGRAPHY & BUTTONS ── */
+    .form-heading { font-weight: bold; margin: 0; color: #fff; font-size: 28px; letter-spacing: -0.5px; }
+    .form-subtext { color: #9CA3AF; font-size: 14px; margin: 8px 0 24px; }
+    .ov-title { color: #fff; font-size: 32px; font-weight: 700; margin-bottom: 12px; }
+    .ov-desc { font-size: 14px; font-weight: 400; line-height: 1.6; color: rgba(255,255,255,0.8); margin: 0 0 30px; }
+
+    .btn-primary {
+      width: 100%;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #7C3AED, #A21CAF);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 14px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: transform 0.1s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { box-shadow: 0 0 20px rgba(124, 58, 237, 0.4); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-ov {
+      background-color: transparent;
+      border: 1.5px solid #FFFFFF;
+      border-radius: 50px;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 40px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-ov:hover { background: rgba(255,255,255,0.1); }
+
+    .form-group { width: 100%; margin-bottom: 20px; }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #9CA3AF;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+    .form-input {
+      background-color: #161922;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 14px 16px;
+      width: 100%;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 14px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: #7C3AED;
+      background-color: #1A1D25;
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.15), inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .form-input::placeholder { color: #4B5563; }
+
+    .password-wrapper { 
+      position: relative; 
+      width: 100%; 
+      display: block;
+    }
+    .password-toggle {
+      position: absolute;
+      right: 14px !important;
+      left: auto !important;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent !important;
+      border: none;
+      color: #4B5563;
+      cursor: pointer;
+      padding: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+    }
+    .password-toggle:hover { color: #9CA3AF; }
+    .password-toggle svg { width: 18px; height: 18px; pointer-events: none; }
+    .password-wrapper .form-input { padding-right: 48px !important; padding-left: 16px !important; }
+
+    /* Branding */
+    .ov-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
+    .ov-brand svg { width: 24px; height: 24px; color: #fff; }
+    .ov-brand span { font-weight: 700; font-size: 20px; color: #fff; }
+
+    @media (max-width: 640px) {
+      .auth-container { min-height: auto; flex-direction: column; }
+      .form-side { position:relative;width:100%;min-height:auto; }
+      .overlay-container { display:none; }
+      .form-signup { opacity:1;z-index:1;transform:none;position:relative; }
+      .auth-container.active .form-signup,
+      .auth-container.active .form-signin { transform:none;opacity:1; }
+    }
+  </style>
+</head>
+<body class="auth-page">
+
+  <div class="auth-container" id="authContainer">
+
+    <!-- ── SIGN IN FORM ─── -->
+    <div class="form-side form-signin">
+      <form id="loginForm" autocomplete="off">
+        <h1 class="form-heading">Sign in</h1>
+        <p class="form-subtext">Use your account credentials to continue</p>
+        <div id="loginAlert" class="alert"></div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input class="form-input" type="text" id="username" name="username" placeholder="Enter your username">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="password-wrapper">
+            <input class="form-input" type="password" id="password" name="password" placeholder="Enter your password">
+            <button type="button" class="password-toggle" data-target="password">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="loginBtn" type="submit">Sign In</button>
+      </form>
+    </div>
+
+    <!-- ── SIGN UP FORM ─── -->
+    <div class="form-side form-signup">
+      <form id="signupForm" autocomplete="off">
+        <h1 class="form-heading">Create Account</h1>
+        <p class="form-subtext">Fill in your details to get started</p>
+        <div id="signupAlert" class="alert"></div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input class="form-input" type="text" id="su-username" name="username" placeholder="Choose a username">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="password-wrapper">
+            <input class="form-input" type="password" id="su-password" name="password" placeholder="Minimum 6 characters">
+            <button type="button" class="password-toggle" data-target="su-password">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="password-wrapper">
+            <input class="form-input" type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password">
+            <button type="button" class="password-toggle" data-target="confirmPassword">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="signupBtn" type="submit">Create Account</button>
+      </form>
+    </div>
+
+    <!-- ── OVERLAY PANEL ─── -->
+    <div class="overlay-container">
+      <div class="overlay">
+
+        <!-- shown when in SIGN-IN mode (right half) -->
+        <div class="overlay-panel overlay-right">
+          <div class="ov-brand">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>HexaShield</span>
+          </div>
+          <h2 class="ov-title">Hello, Friend!</h2>
+          <p class="ov-desc">Enter your personal details and start your journey with us</p>
+          <button class="btn-ov" id="goSignUp">Sign Up</button>
+        </div>
+
+        <!-- shown when in SIGN-UP mode (left half) -->
+        <div class="overlay-panel overlay-left">
+          <div class="ov-brand">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>HexaShield</span>
+          </div>
+          <h2 class="ov-title">Welcome Back!</h2>
+          <p class="ov-desc">To keep connected with us please login with your personal info</p>
+          <button class="btn-ov" id="goSignIn">Sign In</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /auth-container -->
+
+  <script src="/static/script.js"></script>
+  <script>
+    const container = document.getElementById('authContainer');
+    document.getElementById('goSignUp').addEventListener('click', () => container.classList.add('active'));
+    document.getElementById('goSignIn').addEventListener('click', () => container.classList.remove('active'));
+
+    // If arrived via /signup link, open signup panel immediately (no animation delay)
+    if (location.hash === '#signup' || new URLSearchParams(location.search).get('mode') === 'signup') {
+      container.classList.add('active');
+    }
+
+    // Optional: map to script.js behavior automatically.
+  </script>
+</body>
+</html>

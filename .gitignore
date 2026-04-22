@@ -1,0 +1,4 @@
+data/logs.json
+data/users.json
+__pycache__/
+*.pyc

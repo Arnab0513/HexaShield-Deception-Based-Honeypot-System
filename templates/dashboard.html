@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — HexaShield</title>
+  <meta name="description" content="AegisGuard Threat Intelligence Dashboard">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="dashboard">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon" style="width:30px;height:30px;border-radius:8px;flex-shrink:0">
+        <svg width="14" height="14" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <span style="font-size:15px;font-weight:700;letter-spacing:-0.4px;margin-left:8px;color:var(--text)">HexaShield</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--violet-light);background:var(--violet-dim);border:1px solid rgba(124,58,237,0.25);padding:2px 6px;border-radius:4px;letter-spacing:0.5px;text-transform:uppercase;margin-left:6px">Security</span>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="topbar-user">Logged in as <span>{{ user }}</span></span>
+      <button class="btn-sm btn-sm-ghost" onclick="window.location.reload()">
+        ↺ Refresh
+      </button>
+      <a href="/logout">
+        <button class="btn-sm btn-sm-ghost">Sign out</button>
+      </a>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="dashboard-main">
+    <div class="page-header">
+      <h1 class="page-title">Threat Intelligence</h1>
+      <p class="page-subtitle">Real-time monitoring of all login activity and deception traps</p>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card stat-purple">
+        <div class="stat-label">Total Events</div>
+        <div class="stat-value" id="statTotal">—</div>
+        <div class="stat-desc">All recorded attempts</div>
+      </div>
+      <div class="stat-card stat-red">
+        <div class="stat-label">Honeypot Hits</div>
+        <div class="stat-value" id="statHoneypot">—</div>
+        <div class="stat-desc">Admin trap triggered</div>
+      </div>
+      <div class="stat-card stat-amber">
+        <div class="stat-label">Suspicious</div>
+        <div class="stat-value" id="statSuspicious">—</div>
+        <div class="stat-desc">Flagged sessions</div>
+      </div>
+      <div class="stat-card stat-green">
+        <div class="stat-label">High Risk</div>
+        <div class="stat-value" id="statHighly">—</div>
+        <div class="stat-desc">Immediate threats</div>
+      </div>
+    </div>
+
+    <!-- ALERT BANNERS -->
+    <div id="alertBannerRed" class="alert-banner alert-banner-red">
+      <span class="alert-banner-icon">🚨</span>
+      <div>
+        <strong>Critical Alert</strong> —
+        <span class="alert-msg"></span>
+      </div>
+    </div>
+
+    <div id="alertBannerAmber" class="alert-banner alert-banner-amber">
+      <span class="alert-banner-icon">⚠</span>
+      <div>
+        <strong>Warning</strong> —
+        <span class="alert-msg"></span>
+      </div>
+    </div>
+
+    <!-- TABLE SECTION -->
+    <div class="table-section">
+      <div class="table-header">
+        <div class="table-title">
+          <span>Activity Log</span>
+          <div class="live-indicator">
+            <span class="live-dot"></span>
+            <span>LIVE</span>
+          </div>
+        </div>
+
+        <div class="table-controls">
+          <input class="search-input" id="searchInput" type="text"
+            placeholder="Search by user or IP...">
+
+          <select class="filter-select" id="filterSelect">
+            <option value="all">All events</option>
+            <option value="honeypot">Honeypot only</option>
+            <option value="highly_suspicious">High risk</option>
+            <option value="suspicious">Suspicious</option>
+            <option value="normal">Normal</option>
+          </select>
+
+          <button class="btn-sm btn-sm-danger" id="clearLogsBtn">
+            Clear Logs
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="dashboardTable">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Username</th>
+              <th>Password</th>
+              <th>IP Address</th>
+              <th>Timestamp</th>
+              <th>Flags</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr class="loading-row">
+              <td colspan="7">Loading activity data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div style="margin-top:24px;display:flex;align-items:center;justify-content:space-between;padding:0 2px">
+      <span style="font-size:11px;color:var(--text-dim);font-family:'JetBrains Mono',monospace">
+        Auto-refresh every 8s · HexaShield Security Platform v2.4
+      </span>
+      <a href="/admin-login" style="font-size:10px;color:var(--text-dim);text-decoration:none;opacity:0.5;font-family:'JetBrains Mono',monospace;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'">
+        View honeypot trap →
+      </a>
+    </div>
+
+  </main>
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
